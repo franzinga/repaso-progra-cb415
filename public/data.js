@@ -2,7 +2,7 @@ window.CB415_DATA = {
   meta: {
     curso: "CB415 · Programación Digital Aplicada a la Ingeniería Civil",
     facultad: "FIC – Universidad Nacional de Ingeniería",
-    docente: "Mg. Ing. Isaid Fernando Tapia Zavala",
+    docente: "Cátedra CB415 (guía independiente de repaso)",
     examen: "Examen Sustitutorio / Final (Lenguaje C · 110 min · 20 pts)",
     reglas: "Sin apuntes, sin USB, sin celular, sin navegador. Grabar: CB415X_EXS_#MESA_ApellidoPaterno.c"
   },

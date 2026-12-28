@@ -24,4 +24,4 @@ npx wrangler deploy --dry-run
 npx wrangler deploy
 ```
 
-> Los PDFs originales de estudio se mantienen fuera de Git en `_material_drive/` (excluido en `.gitignore`).
+> **Nota ética y de derechos de autor:** Este repositorio es una guía de estudio independiente con explicaciones, código de ejemplo y preguntas redactadas como material de repaso. No incluye diapositivas, exámenes escaneados ni PDFs originales del curso (la carpeta local `_material_drive/` está excluida en `.gitignore`), y no expone datos personales de docentes ni estudiantes.
