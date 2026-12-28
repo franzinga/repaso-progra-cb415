@@ -1,0 +1,2480 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CB415 · Taller de Repaso y Simulacros en C</title>
+  <meta name="description" content="Guía interactiva, exámenes reales 2026-1 resueltos, calculadora de rigidez/fuerza y generador de simulacros para CB415 (FIC-UNI).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --bg-alt: #ebe6da;
+      --surface: #fffdf9;
+      --surface-soft: #f9f6f0;
+      --ink: #1b1a17;
+      --ink-2: #434039;
+      --muted: #656157;
+      --line: #d6cfc0;
+      --line-strong: #bdb4a1;
+
+      --emerald: #0d7a55;
+      --emerald-bg: #e2f5ed;
+      --amber: #b46908;
+      --amber-bg: #fdf1da;
+      --violet: #6229c7;
+      --violet-bg: #efe8fc;
+      --coral: #be3228;
+      --coral-bg: #fce6e4;
+
+      --code-bg: #1d1c19;
+      --code-ink: #f1ede4;
+      --code-kw: #ff8e72;
+      --code-type: #7dd3fc;
+      --code-str: #a7f3a0;
+      --code-num: #fcd34d;
+      --code-cm: #8f8b80;
+      --code-fn: #d8b4fe;
+      --code-pp: #fca5a5;
+
+      --shadow-sm: 0 1px 2px rgba(27, 26, 23, 0.06);
+      --shadow-md: 0 8px 24px -8px rgba(27, 26, 23, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141412;
+      --bg-alt: #1b1b18;
+      --surface: #20201c;
+      --surface-soft: #1a1a17;
+      --ink: #f2efe7;
+      --ink-2: #d4cfc3;
+      --muted: #a19c90;
+      --line: #34332c;
+      --line-strong: #4a483f;
+
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --violet: #b694ff;
+      --violet-bg: rgba(182, 148, 255, 0.14);
+      --coral: #f87171;
+      --coral-bg: rgba(248, 113, 113, 0.14);
+
+      --code-bg: #10100e;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(27, 26, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to right, rgba(27, 26, 23, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px, 96px 96px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="dark"] body {
+      background-image:
+        radial-gradient(rgba(242, 239, 231, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(242, 239, 231, 0.02) 1px, transparent 1px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 2px 2px 0 var(--emerald);
+    }
+
+    .brand-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 12.5px var(--font-body);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:hover { transform: translateY(-1px); border-color: var(--ink); }
+    .icon-btn:active { transform: translateY(1px); }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-main {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--emerald) 0 20%, var(--amber) 20% 50%, var(--violet) 50% 75%, var(--coral) 75% 100%);
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+    }
+
+    .chip.emerald { color: var(--emerald); background: var(--emerald-bg); border-color: transparent; }
+    .chip.amber { color: var(--amber); background: var(--amber-bg); border-color: transparent; }
+    .chip.violet { color: var(--violet); background: var(--violet-bg); border-color: transparent; }
+    .chip.coral { color: var(--coral); background: var(--coral-bg); border-color: transparent; }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 60ch;
+      font-size: 14.5px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: 600 13.5px var(--font-body);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: 0 3px 0 var(--emerald);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--emerald); }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Hero Stats Card */
+    .hero-stats {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 24px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .exam-rule-box {
+      background: var(--bg-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--ink-2);
+      border-left: 3px solid var(--amber);
+    }
+
+    .exam-rule-box code {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Tabs Nav */
+    .nav-wrap {
+      margin: 8px 0 22px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font: 600 13px var(--font-body);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Panels */
+    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Proportional Rubric Bar */
+    .rubric-bar {
+      display: flex;
+      gap: 6px;
+      height: 54px;
+      margin: 14px 0 18px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .rubric-seg {
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      line-height: 1.05;
+      border-radius: 8px;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      min-width: 0;
+    }
+
+    .rubric-seg span { font-size: 15px; font-variant-numeric: tabular-nums; }
+    .rubric-seg small { font-family: var(--font-mono); font-size: 10px; opacity: 0.9; font-weight: 500; white-space: nowrap; }
+    .rubric-seg:hover, .rubric-seg.selected { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+
+    .seg-emerald { background: #0d7a55; }
+    .seg-amber { background: #c27108; }
+    .seg-violet { background: #6229c7; }
+    .seg-coral { background: #be3228; }
+
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rubric-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .rubric-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+    .rubric-card.selected { border-color: var(--ink); background: var(--surface); box-shadow: var(--shadow-md); }
+
+    .rubric-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .rubric-fn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .rubric-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink-2);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .check-item:hover { border-color: var(--line-strong); }
+    .check-item input { margin-top: 3px; accent-color: var(--emerald); width: 16px; height: 16px; flex-shrink: 0; }
+    .check-item.done { background: var(--emerald-bg); border-color: color-mix(in srgb, var(--emerald) 35%, transparent); color: var(--ink); }
+
+    /* Quiz Controls */
+    .quiz-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field select, .field input[type="number"] {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font: 500 13px var(--font-body);
+      padding: 0 10px;
+      width: 100%;
+    }
+
+    .quiz-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .quiz-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--violet));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.danger { background: var(--coral-bg); color: var(--coral); }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .q-title {
+      margin: 12px 0 16px;
+      font-family: var(--font-display);
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: 700;
+      line-height: 1.32;
+    }
+
+    .q-title code, .exp-box code, .topic-body code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-alt);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font: 500 13.5px var(--font-body);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-1px); background: var(--surface); }
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-alt);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+    .opt-btn.correct .opt-letter { background: var(--emerald); color: #fff; }
+
+    .opt-btn.wrong {
+      border-color: var(--coral);
+      background: var(--coral-bg);
+    }
+    .opt-btn.wrong .opt-letter { background: var(--coral); color: #fff; }
+
+    .exp-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      border-left: 4px solid var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--ink);
+    }
+
+    .exp-box.wrong {
+      border-left-color: var(--coral);
+      background: var(--coral-bg);
+    }
+
+    .q-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .summary-banner {
+      text-align: center;
+      padding: 26px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-big {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 66px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+
+    .score-big.pass { color: var(--emerald); }
+    .score-big.mid { color: var(--amber); }
+    .score-big.fail { color: var(--coral); }
+
+    .history-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 12px;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #c6c1b6;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f1ede4;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font: 500 11.5px var(--font-body);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--code-ink);
+      tab-size: 2;
+    }
+
+    .tok-kw { color: var(--code-kw); font-weight: 600; }
+    .tok-type { color: var(--code-type); }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-cm { color: var(--code-cm); font-style: italic; }
+    .tok-fn { color: var(--code-fn); }
+    .tok-pp { color: var(--code-pp); }
+
+    /* Segmented switcher */
+    .seg-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .seg-switch button {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font: 600 13px var(--font-body);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-switch button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Interactive Mini-Lab */
+    .lab-card {
+      margin-top: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .lab-inputs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .lab-output {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .matrix-box {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-pill {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    /* Topics Grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topic-head {
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+    }
+
+    .topic-head:hover { background: var(--surface-soft); }
+
+    .topic-head h3 {
+      margin: 6px 0 4px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .topic-head p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topic-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .topic-card.open .topic-body { display: block; animation: fadeIn 0.2s ease; }
+    .topic-chevron { font-family: var(--font-mono); font-size: 16px; color: var(--muted); transition: transform 0.16s ease; }
+    .topic-card.open .topic-chevron { transform: rotate(90deg); color: var(--ink); }
+
+    .trap-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .trap-list li { margin-bottom: 5px; }
+
+    /* Simulacros */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sim-top h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .sim-checks {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sim-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sim-check input { accent-color: var(--emerald); }
+
+    /* Fundamentos / Learn from scratch */
+    .lesson-rail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .lesson-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      font: 600 12.5px var(--font-body);
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+      min-width: 0;
+    }
+
+    .lesson-pill:hover { border-color: var(--ink); transform: translateY(-1px); }
+    .lesson-pill.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .lesson-pill.done:not(.active) {
+      border-color: color-mix(in srgb, var(--emerald) 55%, transparent);
+      background: var(--emerald-bg);
+      color: var(--ink);
+    }
+
+    .lesson-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lesson-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(127, 127, 127, 0.16);
+      flex-shrink: 0;
+    }
+
+    .lesson-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lesson-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lesson-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lesson-head h3 {
+      margin: 8px 0 4px;
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.5vw, 25px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .lesson-tagline {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14px;
+      max-width: 68ch;
+    }
+
+    .callout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .callout-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .callout-box strong.label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .board {
+      background: var(--bg-alt);
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .golden-box {
+      border-left: 4px solid var(--amber);
+      background: var(--amber-bg);
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .golden-box code, .callout-box code, .recipe-meta code, .fb-card code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+
+    .recipe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .recipe-step {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .recipe-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .recipe-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .recipe-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-top: 6px;
+    }
+
+    .fb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fb-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.15s ease;
+    }
+
+    .fb-card.solved {
+      border-color: var(--emerald);
+      background: color-mix(in srgb, var(--emerald-bg) 52%, var(--surface));
+    }
+
+    .fb-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fb-title-row h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .fb-prompt {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .fb-line {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .fb-input {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      width: 96px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      outline: none;
+    }
+
+    .fb-input:focus { border-color: #34d399; background: rgba(52, 211, 153, 0.14); }
+    .fb-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .fb-feedback { font-size: 12.5px; border-radius: 8px; padding: 7px 10px; }
+    .fb-feedback.ok { background: var(--emerald-bg); color: var(--ink); border-left: 3px solid var(--emerald); }
+    .fb-feedback.bad { background: var(--coral-bg); color: var(--ink); border-left: 3px solid var(--coral); }
+    .fb-feedback.hint { background: var(--amber-bg); color: var(--ink); border-left: 3px solid var(--amber); }
+
+    .footer {
+      margin: 34px 0 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .quiz-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lab-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sim-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lesson-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .callout-grid, .recipe-meta, .fb-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 0 14px; }
+      .hero-main { padding: 20px 18px; }
+      .rubric-grid, .checklist, .opts, .topics-grid, .lab-output, .lesson-rail { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+      .rubric-seg small { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">C99</span>
+        <span class="brand-text">
+          <span class="brand-title">CB415 · Repaso &amp; Simulacros</span>
+          <span class="brand-sub">Programación Digital · FIC–UNI</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button id="resetAllBtn" class="icon-btn" type="button" title="Borra tu progreso guardado en este navegador">Reiniciar progreso</button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">Oscuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" aria-label="Resumen del examen">
+      <div class="hero-main">
+        <div class="kicker-row">
+          <span class="chip emerald">EXS / Final · 20 pts</span>
+          <span class="chip amber">110 min · Lenguaje C</span>
+          <span class="chip violet">15 PDFs analizados</span>
+        </div>
+        <div>
+          <h1>Domina el patrón real del examen CB415.</h1>
+          <p class="hero-desc" id="heroMeta">Cargando información del curso...</p>
+        </div>
+        <div class="hero-cta-row">
+          <button id="ctaStartLearn" class="btn btn-primary" type="button">Empezar por fundamentos</button>
+          <button id="ctaStartQuiz" class="btn btn-secondary" type="button">Simulacro rápido</button>
+          <button id="ctaPastExams" class="btn btn-secondary" type="button">Exámenes 2026-1</button>
+        </div>
+      </div>
+
+      <aside class="hero-stats" aria-label="Tu progreso">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statBest">—</div>
+            <div class="stat-lbl">Mejor nota (/20)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statSessions">0</div>
+            <div class="stat-lbl">Simulacros hechos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statMissed">0</div>
+            <div class="stat-lbl">Preguntas falladas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statChecklist">0/6</div>
+            <div class="stat-lbl">Checklist listo</div>
+          </div>
+        </div>
+        <div class="exam-rule-box" id="examRulesBox"></div>
+      </aside>
+    </section>
+
+    <nav class="nav-wrap" role="tablist" aria-label="Secciones de estudio">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="radiografia" type="button">Radiografía <span class="tab-count">20 pts</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="fundamentos" type="button">Fundamentos <span class="tab-count" id="navLessonCount">0/6</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz" type="button">Generador / Quiz <span class="tab-count" id="navQCount">35</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="examenes" type="button">Exámenes Reales <span class="tab-count">2</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="temas" type="button">Repaso Rápido <span class="tab-count">6</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulacros" type="button">Simulacros .C <span class="tab-count">3</span></button>
+    </nav>
+
+    <!-- PANEL 1: RADIOGRAFIA -->
+    <section id="panel-radiografia" class="panel active" role="tabpanel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Estructura fija del examen (4 funciones = 20 pts)</h2>
+            <p>Haz clic en cualquier bloque para inspeccionar lo que califica el profesor Tapia Zavala.</p>
+          </div>
+          <span class="chip emerald">CB415-K y CB415-L</span>
+        </div>
+
+        <div class="rubric-bar" id="rubricBar" aria-label="Distribución proporcional de 20 puntos"></div>
+        <div class="rubric-grid" id="rubricGrid"></div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="section-head">
+          <div>
+            <h2>Checklist de supervivencia antes de entrar al lab</h2>
+            <p>Marca lo que ya dominas sin mirar apuntes. Se guarda en este navegador.</p>
+          </div>
+          <button id="resetChecklistBtn" class="btn btn-secondary btn-sm" type="button">Reiniciar checklist</button>
+        </div>
+        <div class="checklist" id="checklistGrid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 1.5: FUNDAMENTOS (APRENDE DESDE CERO) -->
+    <section id="panel-fundamentos" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Fundamentos de C explicados desde cero</h2>
+            <p>Entiende primero el <strong>porqué</strong> de cada concepto con analogías simples y código anotado línea por línea.</p>
+          </div>
+          <span class="chip emerald" id="lessonProgressBadge">0 / 6 lecciones listas</span>
+        </div>
+        <div class="lesson-rail" id="lessonRail" role="tablist" aria-label="Lecciones fundamentales"></div>
+        <div id="lessonView" class="lesson-view"></div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="section-head">
+          <div>
+            <h2>Receta de 15 minutos: del papel en blanco al .c completo</h2>
+            <p>En el examen nunca empieces improvisando. Sigue estos 5 bloques siempre en el mismo orden.</p>
+          </div>
+          <span class="chip amber">Patrón CB415</span>
+        </div>
+        <div class="recipe-list" id="recipeList"></div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="section-head">
+          <div>
+            <h2>Práctica guiada: completa el código tú mismo</h2>
+            <p>Escribe la pieza exacta que falta en cada línea del examen. Usa "Pista" si te trabas.</p>
+          </div>
+          <span class="chip violet" id="fbProgressBadge">0 / 8 resueltos</span>
+        </div>
+        <div class="fb-grid" id="fbGrid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: GENERADOR / QUIZ -->
+    <section id="panel-quiz" class="panel" role="tabpanel">
+      <div class="card" id="quizConfigCard">
+        <div class="section-head">
+          <div>
+            <h2>Generador de Simulacros y Quiz Interactivo</h2>
+            <p>Mezcla preguntas al azar, activa cronómetro de examen y repasa tus falladas.</p>
+          </div>
+          <button id="btnClearHistory" class="btn btn-secondary btn-sm" type="button">Limpiar historial</button>
+        </div>
+
+        <div class="quiz-controls">
+          <div class="field">
+            <label for="fTopic">Tema</label>
+            <select id="fTopic">
+              <option value="all">Todos los temas (6)</option>
+              <option value="archivos">Archivos .TXT</option>
+              <option value="structs">Estructuras (struct)</option>
+              <option value="cadenas">Cadenas (string.h)</option>
+              <option value="funciones">Funciones y punteros</option>
+              <option value="matrices">Matrices y ordenamiento</option>
+              <option value="recursividad">Recursividad</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDiff">Dificultad</label>
+            <select id="fDiff">
+              <option value="all">Todas</option>
+              <option value="Fácil">Fácil</option>
+              <option value="Media">Media</option>
+              <option value="Difícil">Difícil</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCount">Cantidad / Modo</label>
+            <select id="fCount">
+              <option value="5">5 preguntas (rápido)</option>
+              <option value="10" selected>10 preguntas (estándar)</option>
+              <option value="20">20 preguntas (completo)</option>
+              <option value="all">Todas las filtradas</option>
+              <option value="missed">Solo falladas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fTimer">Cronómetro</label>
+            <select id="fTimer">
+              <option value="0">Sin límite</option>
+              <option value="15">Sprint 15 min</option>
+              <option value="110">Examen real 110 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quiz-action-bar">
+          <span class="chip" id="poolBadge">35 preguntas disponibles</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnReviewMissed" class="btn btn-secondary btn-sm" type="button">Repasar falladas (0)</button>
+            <button id="btnGenerateQuiz" class="btn btn-primary" type="button">Generar nuevo examen</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizStage" style="margin-top: 16px; display: none;"></div>
+
+      <div class="card" style="margin-top: 16px;" id="historyCard">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <div>
+            <h2>Historial reciente</h2>
+            <p>Tus últimos intentos guardados localmente.</p>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: EXAMENES REALES -->
+    <section id="panel-examenes" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Exámenes Reales 2026-1 Resueltos en C</h2>
+            <p>Código completo listo para estudiar y compilar con <code>gcc archivo.c -lm</code>.</p>
+          </div>
+          <div class="seg-switch" id="examSwitch" role="tablist" aria-label="Elegir examen real"></div>
+        </div>
+
+        <div id="examView"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: REPASO RAPIDO -->
+    <section id="panel-temas" class="panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>Repaso rápido por tema (6 módulos)</h2>
+          <p>Haz clic en cada tarjeta para abrir la plantilla C y las trampas clásicas de examen.</p>
+        </div>
+        <button id="toggleAllTopicsBtn" class="btn btn-secondary btn-sm" type="button">Expandir todos</button>
+      </div>
+      <div class="topics-grid" id="topicsGrid"></div>
+    </section>
+
+    <!-- PANEL 5: SIMULACROS PREDICTIVOS -->
+    <section id="panel-simulacros" class="panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2>3 Simulacros Predictivos (.C completo · 20 pts)</h2>
+          <p>Practícalos en Dev-C++ / Code::Blocks / VS Code y autoevalúate con la rúbrica oficial.</p>
+        </div>
+        <span class="chip violet">Basados en Ejercicios.pdf</span>
+      </div>
+      <div class="sim-grid" id="simGrid"></div>
+    </section>
+
+    <footer class="footer">
+      <span>CB415 · FIC–UNI · Material de práctica construido desde los 15 PDFs oficiales del Drive</span>
+      <span><strong>Tu progreso es privado:</strong> se guarda solo en este dispositivo y navegador (nadie más ve tus notas).</span>
+    </footer>
+  </main>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.CB415_DATA;
+      if (!DATA) return;
+
+      const STORAGE_KEY = "cb415_study_state_v1";
+      const TOPIC_LABELS = {
+        archivos: "Archivos .TXT",
+        structs: "Estructuras",
+        cadenas: "Cadenas",
+        funciones: "Funciones",
+        matrices: "Matrices",
+        recursividad: "Recursividad"
+      };
+      const CHECKLIST_ITEMS = [
+        "Abrir archivo con fopen(\"r\") y validar if (f == NULL)",
+        "Leer con fscanf(...) == N sin poner & antes de char[]",
+        "Cerrar siempre lectura/escritura con fclose(f)",
+        "Usar strcpy() para copiar texto y strcmp() para comparar",
+        "Ordenar + desempatar alfabéticamente con strcmp(id1, id2) > 0",
+        "Incluir <math.h>, usar fabs() para double y dividir con .0"
+      ];
+
+      function loadState() {
+        const empty = { history: [], missed: [], checklist: [], simChecks: {}, lessonsDone: [], fbDone: [], theme: "light" };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return empty;
+          const parsed = JSON.parse(raw);
+          const validQ = new Set((DATA.questions || []).map((q) => q.id));
+          const validL = new Set((DATA.fundamentals || []).map((l) => l.id));
+          const validF = new Set((DATA.fillBlanks || []).map((f) => f.id));
+          return {
+            history: Array.isArray(parsed.history) ? parsed.history.filter((h) => h && Number.isFinite(Number(h.score20))).map((h) => ({ ...h, score20: Number(h.score20) })) : [],
+            missed: Array.isArray(parsed.missed) ? parsed.missed.filter((id) => validQ.has(id)) : [],
+            checklist: Array.isArray(parsed.checklist) ? parsed.checklist.filter((i) => Number.isInteger(i) && i >= 0 && i < CHECKLIST_ITEMS.length) : [],
+            simChecks: parsed.simChecks && typeof parsed.simChecks === "object" ? parsed.simChecks : {},
+            lessonsDone: Array.isArray(parsed.lessonsDone) ? parsed.lessonsDone.filter((id) => validL.has(id)) : [],
+            fbDone: Array.isArray(parsed.fbDone) ? parsed.fbDone.filter((id) => validF.has(id)) : [],
+            theme: parsed.theme === "dark" ? "dark" : "light"
+          };
+        } catch (_) {
+          return empty;
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatRichText(text) {
+        const codes = [];
+        let out = String(text).replace(/`([^`]+)`/g, (_, inner) => {
+          codes.push(`<code>${esc(inner)}</code>`);
+          return `\u0000CODE${codes.length - 1}\u0000`;
+        });
+        out = esc(out);
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^\s*](?:[^*]*?[^\s*])?)\*/g, "<em>$1</em>");
+        out = out.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codes[Number(i)]);
+        return out;
+      }
+
+      function highlightC(code) {
+        const src = String(code);
+        const pattern = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#\s*(?:include|define)\b[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:int|double|float|char|void|struct|FILE|const|return|if|else|for|while|switch|case|break|default)\b|\b(?:printf|fprintf|scanf|fscanf|fopen|fclose|strcpy|strcmp|strlen|fgets|sqrt|fabs|pow|main)\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g;
+        let result = "";
+        let last = 0;
+        let match;
+        while ((match = pattern.exec(src)) !== null) {
+          if (match.index > last) result += esc(src.slice(last, match.index));
+          const m = match[0];
+          const em = esc(m);
+          if (m.startsWith("//") || m.startsWith("/*")) result += `<span class="tok-cm">${em}</span>`;
+          else if (m.startsWith("#")) result += `<span class="tok-pp">${em}</span>`;
+          else if (m.startsWith('"') || m.startsWith("'")) result += `<span class="tok-str">${em}</span>`;
+          else if (/^(int|double|float|char|void|struct|FILE|const)$/.test(m)) result += `<span class="tok-type">${em}</span>`;
+          else if (/^(return|if|else|for|while|switch|case|break|default)$/.test(m)) result += `<span class="tok-kw">${em}</span>`;
+          else if (/^(printf|fprintf|scanf|fscanf|fopen|fclose|strcpy|strcmp|strlen|fgets|sqrt|fabs|pow|main)$/.test(m)) result += `<span class="tok-fn">${em}</span>`;
+          else if (/^\d/.test(m)) result += `<span class="tok-num">${em}</span>`;
+          else result += em;
+          last = pattern.lastIndex;
+        }
+        if (last < src.length) result += esc(src.slice(last));
+        return result;
+      }
+
+      function renderCodeBlock(label, code) {
+        const id = "cb-" + Math.random().toString(36).slice(2, 9);
+        return `
+          <div class="code-wrap">
+            <div class="code-head">
+              <span>${esc(label)}</span>
+              <button class="copy-btn" type="button" data-copy-target="${id}">Copiar C</button>
+            </div>
+            <pre><code id="${id}">${highlightC(code)}</code></pre>
+          </div>`;
+      }
+
+      // Theme
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeLabel").textContent = t === "dark" ? "Claro" : "Oscuro";
+        state.theme = t;
+        saveState();
+      }
+      applyTheme(state.theme);
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      // Hero Meta & Stats
+      document.getElementById("heroMeta").textContent =
+        `${DATA.meta.curso} · ${DATA.meta.docente} (${DATA.meta.facultad}).`;
+      document.getElementById("examRulesBox").innerHTML =
+        `<strong>Regla oficial:</strong> ${esc(DATA.meta.reglas).replace(/(CB415X_EXS_#MESA_ApellidoPaterno\.c)/, "<code>$1</code>")}`;
+      document.getElementById("navQCount").textContent = String(DATA.questions.length);
+
+      function updateStats() {
+        const best = state.history.length ? Math.max(...state.history.map((h) => h.score20)) : null;
+        document.getElementById("statBest").textContent = best === null ? "—" : best.toFixed(1);
+        document.getElementById("statSessions").textContent = String(state.history.length);
+        document.getElementById("statMissed").textContent = String(state.missed.length);
+        document.getElementById("statChecklist").textContent = `${state.checklist.length}/${CHECKLIST_ITEMS.length}`;
+        const revBtn = document.getElementById("btnReviewMissed");
+        revBtn.textContent = `Repasar falladas (${state.missed.length})`;
+        revBtn.disabled = state.missed.length === 0;
+      }
+
+      // Tabs
+      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+      function switchTab(tabId) {
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `panel-${tabId}`);
+        });
+      }
+      tabBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      document.getElementById("ctaStartLearn").addEventListener("click", () => switchTab("fundamentos"));
+      document.getElementById("ctaStartQuiz").addEventListener("click", () => {
+        switchTab("quiz");
+        startQuiz();
+      });
+      document.getElementById("ctaPastExams").addEventListener("click", () => switchTab("examenes"));
+
+      // Panel 1: Rubric & Checklist
+      let selectedRubricIdx = 0;
+      function renderRubric() {
+        const bar = document.getElementById("rubricBar");
+        const grid = document.getElementById("rubricGrid");
+        bar.innerHTML = DATA.rubric.map((r, i) => `
+          <button type="button" class="rubric-seg seg-${r.tone} ${i === selectedRubricIdx ? "selected" : ""}"
+            style="flex:${r.pts}" data-ridx="${i}" aria-label="${esc(r.fn)} (${r.pts} puntos)">
+            <span>${r.pts} pts</span>
+            <small>Paso ${r.step}</small>
+          </button>`).join("");
+
+        grid.innerHTML = DATA.rubric.map((r, i) => `
+          <article class="rubric-card ${i === selectedRubricIdx ? "selected" : ""}" data-ridx="${i}">
+            <div class="rubric-card-top">
+              <span class="chip ${r.tone}">Paso ${r.step}</span>
+              <span class="chip">${r.pts} pts</span>
+            </div>
+            <div class="rubric-fn">${esc(r.fn)}</div>
+            <p class="rubric-desc">${esc(r.desc)}</p>
+          </article>`).join("");
+
+        document.querySelectorAll("[data-ridx]").forEach((el) => {
+          el.addEventListener("click", () => {
+            selectedRubricIdx = Number(el.dataset.ridx);
+            renderRubric();
+          });
+        });
+      }
+      renderRubric();
+
+      function renderChecklist() {
+        const wrap = document.getElementById("checklistGrid");
+        wrap.innerHTML = CHECKLIST_ITEMS.map((item, idx) => {
+          const checked = state.checklist.includes(idx);
+          return `
+            <label class="check-item ${checked ? "done" : ""}">
+              <input type="checkbox" data-chk="${idx}" ${checked ? "checked" : ""}>
+              <span>${esc(item)}</span>
+            </label>`;
+        }).join("");
+        wrap.querySelectorAll("input[data-chk]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const idx = Number(inp.dataset.chk);
+            if (inp.checked && !state.checklist.includes(idx)) state.checklist.push(idx);
+            if (!inp.checked) state.checklist = state.checklist.filter((x) => x !== idx);
+            saveState();
+            renderChecklist();
+            updateStats();
+          });
+        });
+      }
+      renderChecklist();
+      document.getElementById("resetChecklistBtn").addEventListener("click", () => {
+        state.checklist = [];
+        saveState();
+        renderChecklist();
+        updateStats();
+      });
+
+      // Panel 2: Quiz Generator
+      const fTopic = document.getElementById("fTopic");
+      const fDiff = document.getElementById("fDiff");
+      const fCount = document.getElementById("fCount");
+      const fTimer = document.getElementById("fTimer");
+      const quizStage = document.getElementById("quizStage");
+
+      let quiz = null;
+      let timerHandle = null;
+
+      function getFilteredPool(forceMissed) {
+        const mode = forceMissed ? "missed" : fCount.value;
+        if (mode === "missed") {
+          return DATA.questions.filter((q) => state.missed.includes(q.id));
+        }
+        return DATA.questions.filter((q) => {
+          const okT = fTopic.value === "all" || q.topic === fTopic.value;
+          const okD = fDiff.value === "all" || q.diff === fDiff.value;
+          return okT && okD;
+        });
+      }
+
+      function updatePoolBadge() {
+        const n = getFilteredPool(false).length;
+        const badge = document.getElementById("poolBadge");
+        badge.textContent = n === 1 ? "1 pregunta disponible" : `${n} preguntas disponibles`;
+      }
+      [fTopic, fDiff, fCount].forEach((el) => el.addEventListener("change", updatePoolBadge));
+      updatePoolBadge();
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function stopTimer() {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, sec);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function startQuiz(forceMissed = false) {
+        stopTimer();
+        const pool = getFilteredPool(forceMissed);
+        if (!pool.length) {
+          quizStage.style.display = "block";
+          quizStage.innerHTML = `<div class="summary-banner"><h3>No hay preguntas con ese filtro</h3><p style="color:var(--muted)">Cambia el tema/dificultad o responde primero un simulacro para poblar tus falladas.</p></div>`;
+          return;
+        }
+        const countVal = forceMissed ? "all" : fCount.value;
+        const limit = (countVal === "all" || countVal === "missed") ? pool.length : Math.min(Number(countVal), pool.length);
+        const items = shuffle(pool).slice(0, limit).map((q) => {
+          const indexed = q.opts.map((text, idx) => ({ text, isRight: idx === q.ans }));
+          const mixed = shuffle(indexed);
+          return {
+            id: q.id,
+            topic: q.topic,
+            diff: q.diff,
+            q: q.q,
+            exp: q.exp,
+            opts: mixed.map((o) => o.text),
+            ans: mixed.findIndex((o) => o.isRight),
+            chosen: null
+          };
+        });
+
+        const mins = Number(fTimer.value);
+        const endAt = mins > 0 ? Date.now() + mins * 60000 : null;
+        quiz = {
+          items,
+          idx: 0,
+          correct: 0,
+          finished: false,
+          endAt,
+          remainingSec: endAt ? Math.ceil((endAt - Date.now()) / 1000) : null,
+          label: forceMissed ? "Repaso de falladas" : `${TOPIC_LABELS[fTopic.value] || "Todos"} · ${fDiff.value === "all" ? "Mixto" : fDiff.value}`
+        };
+
+        if (quiz.endAt !== null) {
+          timerHandle = setInterval(() => {
+            if (!quiz || quiz.finished) { stopTimer(); return; }
+            quiz.remainingSec = Math.max(0, Math.ceil((quiz.endAt - Date.now()) / 1000));
+            const pill = document.getElementById("quizTimerPill");
+            if (pill) {
+              pill.textContent = formatClock(quiz.remainingSec);
+              pill.classList.toggle("danger", quiz.remainingSec <= 60);
+            }
+            if (quiz.remainingSec <= 0) {
+              finishQuiz();
+            }
+          }, 1000);
+        }
+
+        quizStage.style.display = "block";
+        renderQuiz();
+        quizStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function renderQuiz() {
+        if (!quiz) return;
+        if (quiz.finished) {
+          const total = quiz.items.length;
+          const score20 = (quiz.correct / total) * 20;
+          const cls = score20 >= 14 ? "pass" : score20 >= 10.5 ? "mid" : "fail";
+          const msg = score20 >= 16 ? "Excelente nivel. Listo para sacar 18+ en el laboratorio."
+            : score20 >= 11 ? "Aprobado, pero refuerza las falladas antes del examen."
+            : "Toca repasar código base: enfócate en struct, fopen y strcmp.";
+          const nextStepBtn = score20 < 11
+            ? `<button class="btn btn-secondary" type="button" id="qNextTabBtn">Repasar Fundamentos →</button>`
+            : `<button class="btn btn-secondary" type="button" id="qNextTabBtn">Ver Exámenes Reales →</button>`;
+          quizStage.innerHTML = `
+            <div class="summary-banner">
+              <span class="chip ${cls === "pass" ? "emerald" : cls === "mid" ? "amber" : "coral"}">${esc(quiz.label)}</span>
+              <div class="score-big ${cls}">${score20.toFixed(1)}<span style="font-size:0.42em;color:var(--muted)"> / 20</span></div>
+              <p style="margin:0 0 18px; color:var(--ink-2)"><strong>${quiz.correct}</strong> de <strong>${total}</strong> correctas · ${msg}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-primary" type="button" id="qRetryBtn">Generar otro simulacro</button>
+                ${state.missed.length ? `<button class="btn btn-secondary" type="button" id="qMissedBtn">Repasar falladas (${state.missed.length})</button>` : ""}
+                ${nextStepBtn}
+              </div>
+            </div>`;
+          document.getElementById("qRetryBtn").addEventListener("click", () => startQuiz(false));
+          const mb = document.getElementById("qMissedBtn");
+          if (mb) mb.addEventListener("click", () => startQuiz(true));
+          document.getElementById("qNextTabBtn").addEventListener("click", () => switchTab(score20 < 11 ? "fundamentos" : "examenes"));
+          return;
+        }
+
+        const item = quiz.items[quiz.idx];
+        const total = quiz.items.length;
+        const pct = Math.round(((quiz.idx + (item.chosen !== null ? 1 : 0)) / total) * 100);
+        const letters = ["A", "B", "C", "D"];
+        const answered = item.chosen !== null;
+
+        quizStage.innerHTML = `
+          <div class="quiz-status">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="chip">Pregunta ${quiz.idx + 1} de ${total}</span>
+              <span class="chip violet">${esc(TOPIC_LABELS[item.topic] || item.topic)}</span>
+              <span class="chip ${item.diff === "Fácil" ? "emerald" : item.diff === "Media" ? "amber" : "coral"}">${esc(item.diff)}</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              ${quiz.remainingSec !== null ? `<span class="timer-pill ${quiz.remainingSec <= 60 ? "danger" : ""}" id="quizTimerPill">${formatClock(quiz.remainingSec)}</span>` : ""}
+              <span class="chip emerald">${quiz.correct} aciertos</span>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="q-card">
+            <div class="q-title">${formatRichText(item.q)}</div>
+            <div class="opts">
+              ${item.opts.map((opt, i) => {
+                let c = "";
+                if (answered) {
+                  if (i === item.ans) c = "correct";
+                  else if (i === item.chosen) c = "wrong";
+                }
+                return `<button type="button" class="opt-btn ${c}" data-opt="${i}" ${answered ? "disabled" : ""}>
+                  <span class="opt-letter">${letters[i]}</span>
+                  <span>${formatRichText(opt)}</span>
+                </button>`;
+              }).join("")}
+            </div>
+            ${answered ? `<div class="exp-box ${item.chosen === item.ans ? "" : "wrong"}">
+              <strong>${item.chosen === item.ans ? "Correcto." : "Incorrecto."}</strong> ${formatRichText(item.exp)}
+            </div>` : ""}
+            <div class="q-footer">
+              <button class="btn btn-secondary btn-sm" type="button" id="qEndBtn">Finalizar ahora</button>
+              <button class="btn btn-primary" type="button" id="qNextBtn" ${answered ? "" : "disabled"}>
+                ${quiz.idx + 1 < total ? "Siguiente pregunta →" : "Ver nota final (/20)"}
+              </button>
+            </div>
+          </div>`;
+
+        quizStage.querySelectorAll(".opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (item.chosen !== null) return;
+            const pick = Number(btn.dataset.opt);
+            item.chosen = pick;
+            if (pick === item.ans) {
+              quiz.correct++;
+              state.missed = state.missed.filter((id) => id !== item.id);
+            } else if (!state.missed.includes(item.id)) {
+              state.missed.push(item.id);
+            }
+            saveState();
+            updateStats();
+            renderQuiz();
+          });
+        });
+
+        document.getElementById("qEndBtn").addEventListener("click", finishQuiz);
+        document.getElementById("qNextBtn").addEventListener("click", () => {
+          if (quiz.idx + 1 < quiz.items.length) {
+            quiz.idx++;
+            renderQuiz();
+          } else {
+            finishQuiz();
+          }
+        });
+      }
+
+      function finishQuiz() {
+        if (!quiz || quiz.finished) return;
+        stopTimer();
+        quiz.finished = true;
+        const total = quiz.items.length;
+        const score20 = Number(((quiz.correct / total) * 20).toFixed(1));
+        state.history.unshift({
+          date: new Date().toLocaleString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
+          label: quiz.label,
+          correct: quiz.correct,
+          total,
+          score20
+        });
+        state.history = state.history.slice(0, 12);
+        saveState();
+        updateStats();
+        renderHistory();
+        renderQuiz();
+      }
+
+      function renderHistory() {
+        const list = document.getElementById("historyList");
+        if (!state.history.length) {
+          list.innerHTML = `<p style="margin:6px 0 0; font-size:13px; color:var(--muted)">Aún no has completado ningún simulacro. ¡Dale a "Generar nuevo examen"!</p>`;
+          return;
+        }
+        list.innerHTML = state.history.map((h) => `
+          <div class="history-item">
+            <span><strong>${esc(h.label)}</strong> · <span style="color:var(--muted)">${esc(h.date)}</span></span>
+            <span class="chip ${h.score20 >= 14 ? "emerald" : h.score20 >= 10.5 ? "amber" : "coral"}">${h.score20.toFixed(1)}/20 (${h.correct}/${h.total})</span>
+          </div>`).join("");
+      }
+
+      document.getElementById("btnGenerateQuiz").addEventListener("click", () => startQuiz(false));
+      document.getElementById("btnReviewMissed").addEventListener("click", () => startQuiz(true));
+      document.getElementById("btnClearHistory").addEventListener("click", () => {
+        state.history = [];
+        state.missed = [];
+        saveState();
+        updateStats();
+        renderHistory();
+      });
+
+      renderHistory();
+      updateStats();
+
+      // Panel 3: Past Exams + Interactive Lab
+      let activeExamIdx = 0;
+      function renderExams() {
+        const sw = document.getElementById("examSwitch");
+        sw.innerHTML = DATA.pastExams.map((ex, i) => `
+          <button type="button" class="${i === activeExamIdx ? "active" : ""}" data-eidx="${i}">${esc(ex.id.toUpperCase())}</button>`).join("");
+        sw.querySelectorAll("button").forEach((b) => {
+          b.addEventListener("click", () => {
+            activeExamIdx = Number(b.dataset.eidx);
+            renderExams();
+          });
+        });
+
+        const ex = DATA.pastExams[activeExamIdx];
+        const labHtml = ex.id === "cb415k" ? `
+          <div class="lab-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Mini-Lab Interactivo · Verifica tu salida de kb[2][2]</strong>
+              <span class="chip emerald">Cálculo en vivo</span>
+            </div>
+            <div class="lab-inputs">
+              <div class="field"><label for="labA">Área A (cm²)</label><input id="labA" type="number" step="0.1" value="5"></div>
+              <div class="field"><label for="labE">Módulo E (T/cm²)</label><input id="labE" type="number" step="10" value="2000"></div>
+              <div class="field"><label for="labLx">Lx (m)</label><input id="labLx" type="number" step="0.5" value="0"></div>
+              <div class="field"><label for="labLy">Ly (m)</label><input id="labLy" type="number" step="0.5" value="4"></div>
+            </div>
+            <div class="lab-output" id="labOutK"></div>
+          </div>` : `
+          <div class="lab-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Mini-Lab Interactivo · Verifica Fuerza Axial y Estado</strong>
+              <span class="chip coral">Cálculo en vivo</span>
+            </div>
+            <div class="lab-inputs">
+              <div class="field"><label for="l2A">A (cm²)</label><input id="l2A" type="number" step="0.1" value="5"></div>
+              <div class="field"><label for="l2E">E (T/cm²)</label><input id="l2E" type="number" step="10" value="2000"></div>
+              <div class="field"><label for="l2Lx">Lx (m)</label><input id="l2Lx" type="number" step="0.5" value="3"></div>
+              <div class="field"><label for="l2Ly">Ly (m)</label><input id="l2Ly" type="number" step="0.5" value="4"></div>
+              <div class="field"><label for="l2Uxi">Uxi</label><input id="l2Uxi" type="number" step="0.001" value="0"></div>
+              <div class="field"><label for="l2Uyi">Uyi</label><input id="l2Uyi" type="number" step="0.001" value="0"></div>
+              <div class="field"><label for="l2Uxj">Uxj</label><input id="l2Uxj" type="number" step="0.001" value="0.02"></div>
+              <div class="field"><label for="l2Uyj">Uyj</label><input id="l2Uyj" type="number" step="0.001" value="0.01"></div>
+            </div>
+            <div class="lab-output" id="labOutL"></div>
+          </div>`;
+
+        document.getElementById("examView").innerHTML = `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+            <span class="chip emerald">${esc(ex.tag)}</span>
+            <span class="chip">${esc(ex.input)}</span>
+          </div>
+          <h3 style="margin:6px 0 4px; font-family:var(--font-display); font-size:21px;">${esc(ex.title)}</h3>
+          <div class="formula-pill">${esc(ex.formula)}</div>
+          ${labHtml}
+          ${renderCodeBlock(`${ex.id.toUpperCase()}_RESUELTO.c`, ex.code)}`;
+
+        if (ex.id === "cb415k") {
+          const calcK = () => {
+            const A = Number(document.getElementById("labA").value) || 0;
+            const E = Number(document.getElementById("labE").value) || 0;
+            const Lx = Number(document.getElementById("labLx").value) || 0;
+            const Ly = Number(document.getElementById("labLy").value) || 0;
+            const L = Math.hypot(Lx, Ly);
+            const out = document.getElementById("labOutK");
+            if (L === 0) { out.innerHTML = `<div class="matrix-box">L no puede ser 0</div>`; return; }
+            const C = Lx / L, S = Ly / L, k = (A * E) / L;
+            out.innerHTML = `
+              <div class="matrix-box">L = ${L.toFixed(3)} m<br>C = ${C.toFixed(3)} · S = ${S.toFixed(3)}<br><strong>k_axial = ${k.toFixed(2)}</strong></div>
+              <div class="matrix-box">Matriz kb[2][2]:<br>[ ${(k*C*C).toFixed(2).padStart(7)}  ${(k*C*S).toFixed(2).padStart(7)} ]<br>[ ${(k*C*S).toFixed(2).padStart(7)}  ${(k*S*S).toFixed(2).padStart(7)} ]</div>`;
+          };
+          ["labA", "labE", "labLx", "labLy"].forEach((id) => document.getElementById(id).addEventListener("input", calcK));
+          calcK();
+        } else {
+          const calcL = () => {
+            const A = Number(document.getElementById("l2A").value) || 0;
+            const E = Number(document.getElementById("l2E").value) || 0;
+            const Lx = Number(document.getElementById("l2Lx").value) || 0;
+            const Ly = Number(document.getElementById("l2Ly").value) || 0;
+            const Uxi = Number(document.getElementById("l2Uxi").value) || 0;
+            const Uyi = Number(document.getElementById("l2Uyi").value) || 0;
+            const Uxj = Number(document.getElementById("l2Uxj").value) || 0;
+            const Uyj = Number(document.getElementById("l2Uyj").value) || 0;
+            const L = Math.hypot(Lx, Ly);
+            const out = document.getElementById("labOutL");
+            if (L === 0) { out.innerHTML = `<div class="matrix-box">L no puede ser 0</div>`; return; }
+            const C = Lx / L, S = Ly / L, k = (A * E) / L;
+            const F = k * (C * (Uxj - Uxi) + S * (Uyj - Uyi));
+            const est = F > 1e-9 ? "TRACCION" : F < -1e-9 ? "COMPRESION" : "NULO";
+            const tone = est === "TRACCION" ? "emerald" : est === "COMPRESION" ? "coral" : "amber";
+            out.innerHTML = `
+              <div class="matrix-box">L = ${L.toFixed(3)} m · k = ${k.toFixed(2)}<br>C = ${C.toFixed(3)} · S = ${S.toFixed(3)}</div>
+              <div class="matrix-box">F = <strong>${F.toFixed(2)} T</strong><br><span class="chip ${tone}" style="margin-top:6px;">${est}</span></div>`;
+          };
+          ["l2A", "l2E", "l2Lx", "l2Ly", "l2Uxi", "l2Uyi", "l2Uxj", "l2Uyj"].forEach((id) => document.getElementById(id).addEventListener("input", calcL));
+          calcL();
+        }
+      }
+      renderExams();
+
+      // Panel 4: Topics Accordion
+      let allExpanded = false;
+      function renderTopics() {
+        const grid = document.getElementById("topicsGrid");
+        grid.innerHTML = DATA.topics.map((t, i) => `
+          <article class="topic-card ${i < 2 || allExpanded ? "open" : ""}" data-tid="${esc(t.id)}">
+            <button type="button" class="topic-head">
+              <div>
+                <span class="chip">${esc(t.source)}</span>
+                <h3>${esc(t.title)}</h3>
+                <p>${formatRichText(t.summary)}</p>
+              </div>
+              <span class="topic-chevron" aria-hidden="true">▸</span>
+            </button>
+            <div class="topic-body">
+              ${renderCodeBlock(`plantilla_${t.id}.c`, t.code)}
+              <ul class="trap-list">
+                ${t.traps.map((tr) => `<li>${formatRichText(tr)}</li>`).join("")}
+              </ul>
+            </div>
+          </article>`).join("");
+        grid.querySelectorAll(".topic-head").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btn.closest(".topic-card").classList.toggle("open");
+          });
+        });
+      }
+      renderTopics();
+      document.getElementById("toggleAllTopicsBtn").addEventListener("click", () => {
+        allExpanded = !allExpanded;
+        document.getElementById("toggleAllTopicsBtn").textContent = allExpanded ? "Contraer todos" : "Expandir todos";
+        document.querySelectorAll(".topic-card").forEach((c) => c.classList.toggle("open", allExpanded));
+      });
+
+      // Panel 5: 3 Predictive Simulacros
+      const SIM_STEPS = [
+        { k: "leer", lbl: "1. LEER", pts: 4 },
+        { k: "calc", lbl: "2. CALCULAR", pts: 6 },
+        { k: "ord", lbl: "3. ORDENAR", pts: 5 },
+        { k: "rep", lbl: "4. REPORTE", pts: 5 }
+      ];
+      function renderSims() {
+        const grid = document.getElementById("simGrid");
+        grid.innerHTML = DATA.generatedSimulacros.map((s, idx) => {
+          const saved = state.simChecks[idx] || {};
+          const score = SIM_STEPS.reduce((acc, st) => acc + (saved[st.k] ? st.pts : 0), 0);
+          return `
+            <article class="sim-card">
+              <div class="sim-top">
+                <div>
+                  <h3>${esc(s.title)}</h3>
+                  <div style="font-size:12.5px; color:var(--muted); margin-top:3px;">${esc(s.input)}</div>
+                </div>
+                <span class="chip ${score === 20 ? "emerald" : score >= 11 ? "amber" : ""}">Autoevaluación: ${score}/20 pts</span>
+              </div>
+              <p style="margin:10px 0 0; font-size:13.5px; color:var(--ink-2);">${esc(s.rubric)}</p>
+              ${s.sampleIn ? `<div class="callout-grid" style="margin-top:10px;">
+                <div class="callout-box"><strong class="label">Ejemplo de entrada (.TXT)</strong><code style="display:block;white-space:pre-wrap;border:none;background:transparent;padding:0;">${esc(s.sampleIn)}</code></div>
+                <div class="callout-box"><strong class="label">Salida esperada</strong><code style="display:block;white-space:pre-wrap;border:none;background:transparent;padding:0;">${esc(s.sampleOut)}</code></div>
+              </div>` : ""}
+              <div class="sim-checks">
+                ${SIM_STEPS.map((st) => `
+                  <label class="sim-check">
+                    <input type="checkbox" data-sim="${idx}" data-key="${st.k}" ${saved[st.k] ? "checked" : ""}>
+                    <span>${st.lbl} (${st.pts} pts)</span>
+                  </label>`).join("")}
+              </div>
+            </article>`;
+        }).join("");
+        grid.querySelectorAll("input[data-sim]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const idx = inp.dataset.sim;
+            const key = inp.dataset.key;
+            if (!state.simChecks[idx]) state.simChecks[idx] = {};
+            state.simChecks[idx][key] = inp.checked;
+            saveState();
+            renderSims();
+          });
+        });
+      }
+      renderSims();
+
+      // Panel 1.5: Fundamentos, Receta & Fill-in-the-blank
+      let activeLessonIdx = 0;
+      const lessons = Array.isArray(DATA.fundamentals) ? DATA.fundamentals : [];
+      const recipeSteps = Array.isArray(DATA.recipeSteps) ? DATA.recipeSteps : [];
+      const fillBlanks = Array.isArray(DATA.fillBlanks) ? DATA.fillBlanks : [];
+
+      function updateLearnBadges() {
+        const lCount = state.lessonsDone.length;
+        const lTotal = lessons.length;
+        const navLC = document.getElementById("navLessonCount");
+        const badgeL = document.getElementById("lessonProgressBadge");
+        if (navLC) navLC.textContent = `${lCount}/${lTotal}`;
+        if (badgeL) badgeL.textContent = `${lCount} / ${lTotal} lecciones listas`;
+
+        const fCount = state.fbDone.length;
+        const fTotal = fillBlanks.length;
+        const badgeF = document.getElementById("fbProgressBadge");
+        if (badgeF) badgeF.textContent = `${fCount} / ${fTotal} resueltos`;
+      }
+
+      function renderFundamentals() {
+        const rail = document.getElementById("lessonRail");
+        const view = document.getElementById("lessonView");
+        if (!rail || !view || !lessons.length) return;
+
+        rail.innerHTML = lessons.map((l, i) => {
+          const isDone = state.lessonsDone.includes(l.id);
+          const shortTitle = l.title.split(":")[0];
+          return `
+            <button type="button" class="lesson-pill ${i === activeLessonIdx ? "active" : ""} ${isDone ? "done" : ""}" data-lidx="${i}">
+              <span class="lesson-pill-left">
+                <span class="lesson-num">${esc(l.order)}</span>
+                <span class="lesson-name">${esc(shortTitle)}</span>
+              </span>
+              <span aria-hidden="true">${isDone ? "✓" : "→"}</span>
+            </button>`;
+        }).join("");
+
+        rail.querySelectorAll("[data-lidx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeLessonIdx = Number(btn.dataset.lidx);
+            renderFundamentals();
+          });
+        });
+
+        const cur = lessons[activeLessonIdx];
+        const done = state.lessonsDone.includes(cur.id);
+        view.innerHTML = `
+          <div class="lesson-head">
+            <div>
+              <span class="chip ${cur.tone}">Lección ${esc(cur.order)} de ${lessons.length}</span>
+              <h3>${esc(cur.title)}</h3>
+              <p class="lesson-tagline">${formatRichText(cur.tagline)}</p>
+            </div>
+            <button type="button" class="btn ${done ? "btn-secondary" : "btn-primary"} btn-sm" id="btnToggleLessonDone">
+              ${done ? "✓ Entendida (desmarcar)" : "Marcar como entendida"}
+            </button>
+          </div>
+          <div class="callout-grid">
+            <div class="callout-box">
+              <strong class="label">Analogía simple</strong>
+              ${formatRichText(cur.analogy)}
+            </div>
+            <div class="callout-box">
+              <strong class="label">¿Por qué te sirve en el examen?</strong>
+              ${formatRichText(cur.why)}
+            </div>
+          </div>
+          <div class="board" aria-label="Esquema visual">${cur.visual.map((line) => esc(line)).join("<br>")}</div>
+          ${renderCodeBlock(`leccion_${cur.order}_${cur.id}.c`, cur.annotatedCode)}
+          <div class="golden-box"><strong>Regla de oro:</strong> ${formatRichText(cur.goldenRule)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrevLesson" ${activeLessonIdx === 0 ? "disabled" : ""}>← Anterior</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNextLesson">${activeLessonIdx + 1 < lessons.length ? "Siguiente lección →" : "Ir al Generador / Quiz →"}</button>
+          </div>`;
+
+        document.getElementById("btnToggleLessonDone").addEventListener("click", () => {
+          if (state.lessonsDone.includes(cur.id)) {
+            state.lessonsDone = state.lessonsDone.filter((id) => id !== cur.id);
+          } else {
+            state.lessonsDone.push(cur.id);
+          }
+          saveState();
+          updateLearnBadges();
+          renderFundamentals();
+        });
+        document.getElementById("btnPrevLesson").addEventListener("click", () => {
+          if (activeLessonIdx > 0) { activeLessonIdx--; renderFundamentals(); }
+        });
+        document.getElementById("btnNextLesson").addEventListener("click", () => {
+          if (activeLessonIdx + 1 < lessons.length) {
+            activeLessonIdx++;
+            renderFundamentals();
+          } else {
+            switchTab("quiz");
+          }
+        });
+      }
+
+      function renderRecipe() {
+        const wrap = document.getElementById("recipeList");
+        if (!wrap || !recipeSteps.length) return;
+        wrap.innerHTML = recipeSteps.map((s) => `
+          <article class="recipe-step">
+            <div class="recipe-head">
+              <h3>Paso ${esc(s.step)} · ${esc(s.title)}</h3>
+              <span class="chip">${esc(s.time)}</span>
+            </div>
+            <div class="recipe-meta">
+              <span><strong>Pregúntate:</strong> ${formatRichText(s.ask)}</span>
+              <span><strong>¿Qué cambia?</strong> ${formatRichText(s.changes)}</span>
+            </div>
+            ${renderCodeBlock(`paso_${s.step}.c`, s.code)}
+          </article>`).join("");
+      }
+
+      function renderFillBlanks() {
+        const grid = document.getElementById("fbGrid");
+        if (!grid || !fillBlanks.length) return;
+        grid.innerHTML = fillBlanks.map((fb) => {
+          const solved = state.fbDone.includes(fb.id);
+          return `
+            <article class="fb-card ${solved ? "solved" : ""}" data-fbcard="${esc(fb.id)}">
+              <div class="fb-title-row">
+                <h4>${esc(fb.title)}</h4>
+                <span class="chip ${solved ? "emerald" : ""}">${solved ? "✓ Listo" : "Reto"}</span>
+              </div>
+              <p class="fb-prompt">${formatRichText(fb.prompt)}</p>
+              <div class="fb-line">
+                <span>${esc(fb.before)}</span>
+                <input class="fb-input" type="text" id="inp-${esc(fb.id)}" value="${solved ? esc(fb.answers[0]) : ""}" placeholder="???" aria-label="${esc(fb.title)}" autocomplete="off" spellcheck="false">
+                <span>${esc(fb.after)}</span>
+              </div>
+              <div class="fb-actions">
+                <button type="button" class="btn btn-primary btn-sm" data-fb-check="${esc(fb.id)}">Comprobar</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-fb-hint="${esc(fb.id)}">Pista</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-fb-show="${esc(fb.id)}">Ver respuesta</button>
+              </div>
+              <div id="msg-${esc(fb.id)}">${solved ? `<div class="fb-feedback ok"><strong>¡Bien!</strong> ${formatRichText(fb.exp)}</div>` : ""}</div>
+            </article>`;
+        }).join("");
+
+        fillBlanks.forEach((fb) => {
+          const inp = document.getElementById(`inp-${fb.id}`);
+          const msg = document.getElementById(`msg-${fb.id}`);
+          const checkFn = () => {
+            const val = (inp.value || "").trim();
+            const ok = fb.answers.includes(val);
+            if (ok) {
+              if (!state.fbDone.includes(fb.id)) {
+                state.fbDone.push(fb.id);
+                saveState();
+                updateLearnBadges();
+              }
+              const card = grid.querySelector(`[data-fbcard="${fb.id}"]`);
+              card.classList.add("solved");
+              const chip = card.querySelector(".fb-title-row .chip");
+              chip.className = "chip emerald";
+              chip.textContent = "✓ Listo";
+              msg.innerHTML = `<div class="fb-feedback ok"><strong>¡Exacto!</strong> ${formatRichText(fb.exp)}</div>`;
+              return;
+            }
+            const customHint = fb.wrongHints && fb.wrongHints[val];
+            if (customHint) {
+              msg.innerHTML = `<div class="fb-feedback bad">${formatRichText(customHint)}</div>`;
+              return;
+            }
+            const caseMismatch = fb.answers.some((a) => a.toLowerCase() === val.toLowerCase());
+            if (caseMismatch) {
+              msg.innerHTML = `<div class="fb-feedback bad">En C se distinguen <strong>mayúsculas y minúsculas</strong>. Revisa la escritura exacta (no cuenta como válido con otro caso).</div>`;
+              return;
+            }
+            msg.innerHTML = `<div class="fb-feedback bad">Casi. Revisa mayúsculas, comillas o prueba el botón <strong>Pista</strong>.</div>`;
+          };
+          grid.querySelector(`[data-fb-check="${fb.id}"]`).addEventListener("click", checkFn);
+          inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") checkFn(); });
+          grid.querySelector(`[data-fb-hint="${fb.id}"]`).addEventListener("click", () => {
+            msg.innerHTML = `<div class="fb-feedback hint"><strong>Pista:</strong> ${esc(fb.hint)}</div>`;
+          });
+          grid.querySelector(`[data-fb-show="${fb.id}"]`).addEventListener("click", () => {
+            inp.value = fb.answers[0];
+            msg.innerHTML = `<div class="fb-feedback hint"><strong>Respuesta revelada:</strong> <code>${esc(fb.answers[0])}</code>. ${formatRichText(fb.exp)} <em>(No suma al contador hasta que presiones Comprobar.)</em></div>`;
+          });
+        });
+      }
+
+      updateLearnBadges();
+      renderFundamentals();
+      renderRecipe();
+      renderFillBlanks();
+
+      // Global reset progress (useful on shared PC)
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        if (!confirm("¿Reiniciar TODO tu progreso guardado en este navegador (lecciones, retos, checklist, simulacros e historial)?")) return;
+        const keepTheme = state.theme;
+        state = { history: [], missed: [], checklist: [], simChecks: {}, lessonsDone: [], fbDone: [], theme: keepTheme };
+        saveState();
+        stopTimer();
+        quiz = null;
+        quizStage.style.display = "none";
+        renderChecklist();
+        renderHistory();
+        renderSims();
+        renderFundamentals();
+        renderFillBlanks();
+        updateLearnBadges();
+        updateStats();
+        updatePoolBadge();
+      });
+
+      // Copy buttons delegation with fallback for http/file origins
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      document.body.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy-target]");
+        if (!btn) return;
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (!el) return;
+        const text = el.textContent;
+        const prev = btn.textContent;
+        const done = (ok) => {
+          btn.textContent = ok ? "¡Copiado!" : "No se pudo copiar";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(fallbackCopy(text)));
+        } else {
+          done(fallbackCopy(text));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
